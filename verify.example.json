@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "check": "mx.vlan",
+      "vlan": "20",
+      "expect": {
+        "name": "Voice"
+      }
+    },
+    {
+      "check": "ms.port",
+      "serial": "QXXX-XXXX-XXXX",
+      "port": "1",
+      "expect": {
+        "vlan": 20
+      }
+    },
+    {
+      "check": "mr.ssid",
+      "number": 0,
+      "expect": {
+        "enabled": true
+      }
+    },
+    {
+      "check": "mv.quality",
+      "serial": "QYYY-YYYY-YYYY",
+      "expect": {
+        "audioRecordingEnabled": false
+      }
+    }
+  ]
+}
