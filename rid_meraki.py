@@ -1,4 +1,14 @@
 import os
+import sys
+
+# The read-only CLI can run before loading the provisioning dependencies.
+if __name__ == "__main__" and len(sys.argv) > 1:
+    if sys.argv[1] == "verify":
+        from meraki_verify import main as verify
+        sys.exit(verify(sys.argv[2:]))
+    print("Usage: python rid_meraki.py [verify [--help]]")
+    sys.exit(0 if sys.argv[1:] in (["--help"], ["-h"]) else 2)
+
 import requests
 from rich.console import Console
 from rich import pretty
@@ -88,10 +98,14 @@ class MerakiActions(MerakiManager):
         self.console.print("[green]8.[/green] DISPONIBLE")
         self.console.print("[green]9.[/green] Set Threat Protection")        
         self.console.print("[green]10.[/green] DISPONIBLE")        
-        choice = Prompt.ask("[bold cyan]Enter your choice[/bold cyan]", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])
+        self.console.print("[green]11.[/green] Verify Dashboard configuration (MX, MS, MR, MV)")
+        choice = Prompt.ask("[bold cyan]Enter your choice[/bold cyan]", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"])
         return choice
 
     def execute_action(self, org_id, choice):
+        if choice == "11":
+            from meraki_verify import main as verify
+            return verify([], selected_org=org_id)
         if choice == '1' or choice == '2' or choice == '6' or choice == "7" or choice == "8" or choice == "9" or choice == "10":
             devices = self.get_devices(org_id)
             if choice == '1':
@@ -541,7 +555,7 @@ def main():
     meraki_actions = MerakiActions(api_key)
     org_id = meraki_actions.select_organization()  # Ensure org_id is captured from the selection
     choice = meraki_actions.show_menu()
-    meraki_actions.execute_action(org_id, choice)  # Pass both org_id and choice to execute_action
+    return meraki_actions.execute_action(org_id, choice)  # Pass both org_id and choice to execute_action
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
